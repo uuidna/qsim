@@ -1,0 +1,16 @@
+# qsim · QPU Adapter
+
+Fast C++ and Python library for state-vector simulation of quantum circuits.
+
+- **Upstream model**: <https://github.com/quantumlib/qsim>
+- **Primary language**: C++
+- **QPU endpoint**: <https://qpu.uuidna.com/api/mcp>
+- **QPU tools**: `circuit`, `algorithm`, `echo`
+- **QPU register address**: `9ce14b20-1c06-6d22-ac77-c0d5187d24ad`
+
+## Test
+
+```bash
+npm run test:native   # make test
+npm test              # node --test tests/adapter.test.ts
+```
