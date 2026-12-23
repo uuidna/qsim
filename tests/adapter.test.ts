@@ -1,25 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertProofReceipt, callQpuTool, callQpuToolExpectError, getQuantumlibEntry, listQpuTools, REPOSITORY, runModelProbe } from "../src/index.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { quantumlibMetadata, REPOSITORY, runModelProbe, simulate } from "../src/index.ts";
 
-test(`${REPOSITORY} TypeScript adapter connects cleanly and tests all mapped tools`, async () => {
-  const { tools } = await listQpuTools();
-  assert.ok(tools.some((t) => t.name === "circuit") && tools.some((t) => t.name === "algorithm") && tools.some((t) => t.name === "echo"));
-  const meta = await getQuantumlibEntry();
-  assert.equal(meta.structuredContent.repositories[0].sealed, true);
-  assertProofReceipt(meta);
+const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 
-  const probe = await runModelProbe();
-  assertProofReceipt(probe);
-  assert.equal((probe.structuredContent.amplitudes as unknown[]).length, 4);
+test(`${REPOSITORY} TypeScript adapter computes locally through upstream qsimcirq`, () => {
+  assert.equal(quantumlibMetadata().package, "qsimcirq");
+  const bell = runModelProbe();
+  assert.equal(bell.amplitudes.length, 4);
+  close(bell.probabilities["00"], 0.5);
+  close(bell.probabilities["11"], 0.5);
+  close(simulate("1\n0 h 0\n1 z 0\n2 h 0\n").probabilities["0"], 0);
+  assert.throws(() => simulate("2\n0 bogus 0\n"), /unsupported gate/);
+});
 
-  const echo = await callQpuTool("echo", { forward: [{ gate: "H", qubits: [{ kind: "line", x: 0 }] }], perturbation: { gate: "Z", qubits: [{ kind: "line", x: 0 }] } });
-  assertProofReceipt(echo);
-  assert.equal(echo.structuredContent.probability, 0);
-
-  const qft = await callQpuTool("algorithm", { name: "qft" });
-  assertProofReceipt(qft);
-  assert.equal(qft.structuredContent.name, "qft");
-
-  await callQpuToolExpectError("circuit", { qasm: "BAD" });
+test(`${REPOSITORY} adapter holds no network client`, () => {
+  assert.equal(existsSync(new URL("../src/mcp-client.ts", import.meta.url)), false);
+  assert.doesNotMatch(readFileSync(new URL("../src/index.ts", import.meta.url), "utf8"), /fetch\(|https?:\/\//);
 });

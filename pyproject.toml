@@ -1,0 +1,10 @@
+[project]
+name = "qsim-qpu"
+version = "1.1.1"
+description = "Fast C++ and Python library for state-vector simulation of quantum circuits. — local adapter over upstream qsimcirq"
+requires-python = ">=3.10"
+dependencies = ["qsimcirq>=0.22"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
