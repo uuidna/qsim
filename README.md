@@ -14,3 +14,7 @@ Fast C++ and Python library for state-vector simulation of quantum circuits.
 npm run test:native   # make test
 npm test              # node --test tests/adapter.test.ts
 ```
+
+## Licence
+
+CC-BY-NC-ND-4.0, the licence of the qpu service ([LICENSE](LICENSE)).
